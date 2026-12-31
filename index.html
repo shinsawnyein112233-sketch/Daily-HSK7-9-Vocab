@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HSK 7–9 每日学习 · 中文-缅甸语</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter + Noto Sans SC + Noto Sans Myanmar -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans SC"', 'system-ui', 'sans-serif'],
+            my: ['"Noto Sans Myanmar"', '"Inter"', 'sans-serif'],
+          },
+          colors: {
+            // 严格三色体系：深海蓝 (#122B3F) / 矢车菊浅蓝 (#9DB2D8) / 纯白微霜 (#FFFFFF / #F8FAFC)
+            navy: '#122B3F',
+            periwinkle: '#9DB2D8',
+            surface: '#FFFFFF',
+            canvas: '#F8FAFC',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* 缅甸语上下标防裁切：统一给予更舒展的行高 */
+    .my-text {
+      font-family: 'Noto Sans Myanmar', 'Inter', sans-serif;
+      line-height: 2.05;
+      letter-spacing: 0.01em;
+    }
+    /* 滚动条美化（严格三色） */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F8FAFC;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #9DB2D8;
+      border-radius: 9999px;
+    }
+    /* 折叠面板平滑过渡 */
+    details > summary {
+      list-style: none;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-navy min-h-screen antialiased selection:bg-periwinkle/30 selection:text-navy">
+
+  <!-- 顶部导航栏 -->
+  <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur border-b border-navy/15">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- 标题与日期 -->
+        <div class="flex items-center justify-between md:justify-start gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-navy text-surface flex items-center justify-center font-bold text-sm">
+              7–9
+            </div>
+            <div>
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-navy leading-tight">
+                HSK 7–9 每日学习 <span class="my-text text-xs font-normal text-navy/70 ml-1">နေ့စဉ်လေ့လာရန်</span>
+              </h1>
+              <p id="current-date" class="text-xs text-navy/70 mt-0.5"></p>
+            </div>
+          </div>
+          <!-- 移动端进度简标 -->
+          <div class="flex md:hidden items-center gap-2 text-xs font-medium">
+            <span class="px-2.5 py-1 rounded-full bg-periwinkle/25 text-navy border border-navy/15" id="stat-words-mobile">词 0/10</span>
+            <span class="px-2.5 py-1 rounded-full bg-surface text-navy border border-navy/30" id="stat-grammar-mobile">法 0/3</span>
+          </div>
+        </div>
+
+        <!-- 视图切换与进度 -->
+        <div class="flex flex-wrap items-center justify-between md:justify-end gap-2.5">
+          <!-- 桌面端今日进度统计 -->
+          <div class="hidden md:flex items-center gap-2 mr-1 text-xs font-semibold">
+            <span class="px-3 py-1.5 rounded-full bg-periwinkle/25 text-navy border border-navy/15">
+              生词 <span id="stat-words">0</span>/10
+            </span>
+            <span class="px-3 py-1.5 rounded-full bg-surface text-navy border border-navy/30">
+              语法 <span id="stat-grammar">0</span>/3
+            </span>
+          </div>
+
+          <!-- 三个视图切换按钮 -->
+          <nav class="inline-flex bg-canvas p-1 rounded-xl border border-navy/15 w-full sm:w-auto">
+            <button data-view="today" class="view-tab flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all bg-navy text-surface">
+              今日任务
+            </button>
+            <button data-view="library" class="view-tab flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-navy/70 hover:text-navy">
+              词库速览
+            </button>
+            <button data-view="review" class="view-tab flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-navy/70 hover:text-navy relative">
+              复习队列
+              <span id="review-badge" class="ml-1 hidden inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-navy text-surface">0</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- 每日自动轮换控制条 -->
+    <section class="bg-surface border border-navy/15 rounded-2xl p-4 sm:p-5 mb-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-lg bg-navy text-surface text-xs font-semibold" id="active-day-badge">第 1 天</span>
+          <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-navy cursor-pointer select-none">
+            <input id="auto-day-toggle" type="checkbox" checked class="rounded border-navy/30 text-navy focus:ring-navy" />
+            <span>按今日自动切换 <span class="my-text text-xs text-navy/70">(အလိုအလျောက်)</span></span>
+          </label>
+          <div class="flex items-center gap-1.5">
+            <label for="day-select" class="text-xs text-navy/70">选择天数：</label>
+            <select id="day-select" class="px-2.5 py-1.5 rounded-lg border border-navy/20 bg-canvas text-xs sm:text-sm text-navy focus:outline-none focus:border-navy">
+              <!-- JS 动态渲染 Day 1 / Day 2 / Day 3 / 全部词库 -->
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <label for="start-date-input" class="text-navy/70">起始日期：</label>
+          <input
+            id="start-date-input"
+            type="date"
+            class="px-2.5 py-1.5 rounded-lg border border-navy/20 bg-canvas text-navy focus:outline-none focus:border-navy"
+          />
+          <button id="btn-set-today-start" class="px-2.5 py-1.5 rounded-lg border border-navy/20 bg-surface text-navy hover:bg-periwinkle/20 transition">
+            设为今天
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 主题分类与掌握状态 双维度筛选栏 + 数据工具 -->
+    <section class="bg-surface border border-navy/15 rounded-2xl p-4 sm:p-5 mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- 主题分类筛选 -->
+        <div class="space-y-2">
+          <div class="text-xs font-semibold text-navy/70 uppercase tracking-wider">语义域分类</div>
+          <div id="category-filters" class="flex flex-wrap gap-1.5">
+            <!-- JS 动态渲染 -->
+          </div>
+        </div>
+
+        <!-- 掌握状态筛选 -->
+        <div class="flex flex-col sm:flex-row sm:items-end gap-3">
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-navy/70 uppercase tracking-wider">掌握状态</div>
+            <div id="status-filters" class="flex flex-wrap gap-1.5">
+              <!-- JS 动态渲染 -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部辅助工具条：搜索、自测显示、JSON 导入/导出、重置 -->
+      <div class="mt-4 pt-3.5 border-t border-navy/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-1 max-w-md">
+          <input
+            id="search-input"
+            type="text"
+            placeholder="搜索汉字、拼音、缅甸语或语法点..."
+            class="w-full px-3.5 py-2 text-sm rounded-xl border border-navy/20 bg-canvas text-navy focus:bg-surface focus:outline-none focus:border-navy transition"
+          />
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-toggle-all-meaning" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-navy/25 bg-surface hover:bg-periwinkle/20 text-navy transition">
+            全部显示释义/例句
+          </button>
+          <button id="btn-export-json" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-navy bg-navy text-surface hover:bg-navy/90 transition">
+            导出 JSON
+          </button>
+          <button id="btn-import-json" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-navy/30 bg-periwinkle/25 text-navy hover:bg-periwinkle/40 transition">
+            导入 JSON
+          </button>
+          <input id="import-json-input" type="file" accept="application/json,.json" class="hidden" />
+          <button id="btn-reset-progress" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-navy/20 bg-canvas text-navy/80 hover:text-navy hover:border-navy/40 transition">
+            重置进度
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 视图 1：今日任务 -->
+    <div id="view-today" class="space-y-8">
+      <!-- 每日生词 -->
+      <section>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-xl font-bold text-navy flex items-center gap-2">
+              <span class="w-1.5 h-5 rounded-full bg-navy inline-block"></span>
+              每日生词 <span class="my-text text-sm font-normal text-navy/70">နေ့စဉ်ဝေါဟာရ</span>
+            </h2>
+            <p class="text-sm text-navy/70 mt-0.5">
+              默认隐藏缅甸语释义与例句，方便先自测再核对。点击喇叭可使用浏览器朗读。
+            </p>
+          </div>
+          <span id="today-words-count" class="text-xs font-medium text-navy/70"></span>
+        </div>
+
+        <div id="words-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+          <!-- JS 动态渲染词卡 -->
+        </div>
+      </section>
+
+      <!-- 每日语法点 -->
+      <section>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-xl font-bold text-navy flex items-center gap-2">
+              <span class="w-1.5 h-5 rounded-full bg-periwinkle inline-block"></span>
+              每日语法点 <span class="my-text text-sm font-normal text-navy/70">သဒ္ဒါ</span>
+            </h2>
+            <p class="text-sm text-navy/70 mt-0.5">
+              重点关注结构公式、语体限制与常见偏误对比，结合缅甸语解释加深理解。
+            </p>
+          </div>
+          <span id="today-grammar-count" class="text-xs font-medium text-navy/70"></span>
+        </div>
+
+        <div id="grammar-list" class="space-y-4">
+          <!-- JS 动态渲染语法卡片 -->
+        </div>
+      </section>
+    </div>
+
+    <!-- 视图 2：词库速览 -->
+    <div id="view-library" class="hidden space-y-6">
+      <section class="bg-surface border border-navy/15 rounded-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-navy/15 flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-navy">词库速览（按主题聚合）</h2>
+            <p class="text-xs text-navy/70 mt-0.5">共预置 <span id="lib-total-words">0</span> 个高级生词与 <span id="lib-total-grammar">0</span> 个语法点，可在代码中直接按 `day` 扩充。</p>
+          </div>
+        </div>
+        <div id="library-words-container" class="divide-y divide-navy/10">
+          <!-- JS 动态渲染主题表格 -->
+        </div>
+      </section>
+
+      <section class="bg-surface border border-navy/15 rounded-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-navy/15">
+          <h2 class="text-lg font-bold text-navy">语法点速览</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-canvas text-navy/70 text-xs uppercase border-b border-navy/15">
+              <tr>
+                <th class="py-3 px-4 font-semibold">天数</th>
+                <th class="py-3 px-4 font-semibold">语法名称</th>
+                <th class="py-3 px-4 font-semibold">主题 / 语体</th>
+                <th class="py-3 px-4 font-semibold">结构公式</th>
+                <th class="py-3 px-4 font-semibold">缅甸语简释</th>
+                <th class="py-3 px-4 font-semibold">状态</th>
+              </tr>
+            </thead>
+            <tbody id="library-grammar-tbody" class="divide-y divide-navy/10">
+              <!-- JS 动态渲染 -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- 视图 3：复习队列 -->
+    <div id="view-review" class="hidden space-y-6">
+      <section class="bg-surface border border-navy/15 rounded-2xl p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-navy">集中复习队列 <span class="my-text text-sm font-normal text-navy/70">ပြန်လည်လေ့လာရန်</span></h2>
+            <p class="text-sm text-navy/70 mt-0.5">
+              自动汇总所有标记为 <span class="text-navy font-semibold underline decoration-periwinkle decoration-2">模糊</span>，以及 <span class="text-navy font-semibold">已掌握</span> 但距今超过 1 天需要巩固的条目。
+            </p>
+          </div>
+          <span id="review-summary" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-periwinkle/25 text-navy border border-navy/15"></span>
+        </div>
+
+        <div id="review-empty" class="hidden text-center py-12 text-navy/70">
+          <p class="text-base font-medium text-navy">太棒了，当前没有需要紧急复习的条目！</p>
+          <p class="text-sm mt-1">回到“今日任务”继续背诵，遇到不熟悉的词点击“模糊”即可自动加入这里。</p>
+        </div>
+
+        <div id="review-words-wrap" class="space-y-4">
+          <h3 class="text-sm font-bold text-navy/70 uppercase tracking-wider">待复习生词</h3>
+          <div id="review-words-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <div id="review-grammar-wrap" class="space-y-4 mt-6">
+          <h3 class="text-sm font-bold text-navy/70 uppercase tracking-wider">待复习语法点</h3>
+          <div id="review-grammar-list" class="space-y-4"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 轻提示 Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-navy text-surface text-sm font-medium opacity-0 pointer-events-none transition-all duration-300">
+    已保存
+  </div>
+
+  <!-- 自定义确认弹窗（替代 alert/confirm） -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy/40 p-4">
+    <div class="bg-surface border border-navy/20 rounded-2xl max-w-sm w-full p-6">
+      <h3 class="text-lg font-bold text-navy">重置学习进度？</h3>
+      <p class="text-sm text-navy/70 mt-2">你可以选择仅清空今日状态，或清空全部本地保存的掌握记录。此操作不可撤销。</p>
+      <div class="mt-5 flex flex-col gap-2">
+        <button id="modal-reset-today" class="w-full py-2.5 rounded-xl bg-periwinkle/35 text-navy font-semibold text-sm border border-navy/20 hover:bg-periwinkle/55 transition">
+          仅重置今日新增进度
+        </button>
+        <button id="modal-reset-all" class="w-full py-2.5 rounded-xl bg-navy text-surface font-semibold text-sm hover:bg-navy/90 transition">
+          清空全部历史进度
+        </button>
+        <button id="modal-cancel" class="w-full py-2.5 rounded-xl border border-navy/20 text-navy/70 font-medium text-sm hover:bg-canvas transition">
+          取消
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 预置高质量示例数据（含 day 字段，方便按日期自动轮换与扩充）
+    // =========================================================================
+    const CATEGORIES = [
+      '全部',
+      '经济与金融',
+      '政策与治理',
+      '科技与产业',
+      '社会与文化',
+      '学术与书面语',
+      '日常生活'
+    ];
+
+    const STATUS_LABELS = {
+      all: '全部',
+      new: '未学',
+      fuzzy: '模糊',
+      mastered: '已掌握'
+    };
+
+    // 20 个 HSK 7-9 级示例生词（Day 1: 10词, Day 2: 10词；后续可继续追加 Day 3, Day 4...）
+    const WORDS_DATA = [
+      // --- Day 1 (10 词) ---
+      {
+        id: 'w1', day: 1, word: '滞胀', pinyin: 'zhìzhàng', pos: '名词', register: '书面 / 财经',
+        category: '经济与金融',
+        usage: '指经济停滞（增长乏力、失业上升）与通货膨胀并存的宏观经济现象。',
+        collocations: ['陷入滞胀', '滞胀风险', '滞胀格局', '应对滞胀'],
+        example_zh: '在全球供应链受阻的背景下，部分经济体面临着前所未有的滞胀风险。',
+        example_my: 'ကမ္ဘာလုံးဆိုင်ရာ ထောက်ပံ့ရေးကွင်းဆက် အဟန့်အတား ဖြစ်နေချိန်တွင် စီးပွားရေးစနစ်အချို့သည် ယခင်က မကြုံဖူးသော စီးပွားရေးရပ်တန့်ငွေကြေးဖောင်းပွမှု အန္တရာယ်နှင့် ရင်ဆိုင်နေရသည်။',
+        my_meaning: 'စီးပွားရေး ရပ်တန့်မှုနှင့် ငွေကြေးဖောင်းပွမှု ပူးတွဲဖြစ်ပေါ်ခြင်း (stagflation)',
+        my_note: '停滞(ရပ်တန့်ခြင်း) + 通胀(ငွေကြေးဖောင်းပွခြင်း) မှ ပေါင်းစပ်ထားသော စီးပွားရေးဝေါဟာရဖြစ်သည်။'
+      },
+      {
+        id: 'w2', day: 1, word: '杠杆', pinyin: 'gànggǎn', pos: '名词', register: '财经 / 书面',
+        category: '经济与金融',
+        usage: '原指物理杠杆，金融语境中指利用借贷资金放大投资收益或风险的机制。',
+        collocations: ['去杠杆', '财务杠杆', '高杠杆运作', '加杠杆'],
+        example_zh: '监管部门近年来持续推进企业去杠杆，以防范系统性金融风险。',
+        example_my: 'စနစ်တကျ ဘဏ္ဍာရေးအန္တရာယ်ကို ကာကွယ်ရန် စည်းကမ်းထိန်းသိမ်းရေးဌာနများက ကုမ္ပဏီများ၏ အကြွေးမှီခိုမှု လျှော့ချရေးကို ဆက်တိုက် လုပ်ဆောင်နေသည်။',
+        my_meaning: 'အကြွေး/ငွေချေး၍ ရင်းနှီးမြှုပ်နှံမှုကို ချဲ့ထွင်သော ယန္တရား (leverage)',
+        my_note: '去杠杆 = deleveraging (အကြွေးလျှော့ချခြင်း) ဟု သတင်းစာများတွင် အမြဲတွေ့ရသည်။'
+      },
+      {
+        id: 'w3', day: 1, word: '壁垒', pinyin: 'bìlěi', pos: '名词', register: '书面 / 财经',
+        category: '经济与金融',
+        usage: '比喻阻碍自由流动、竞争或交流的制度、技术或市场障碍。',
+        collocations: ['贸易壁垒', '技术壁垒', '打破壁垒', '关税壁垒'],
+        example_zh: '各国应当加强多边对话，共同削减不必要的贸易壁垒。',
+        example_my: 'နိုင်ငံအသီးသီးသည် ဘက်ပေါင်းစုံ ဆွေးနွေးမှုများကို အားကောင်းစေပြီး မလိုအပ်သော ကုန်သွယ်ရေး အတားအဆီးများကို အတူတကွ လျှော့ချသင့်သည်။',
+        my_meaning: 'အတားအဆီး၊ အကာအရံ (barrier)',
+        my_note: 'မူလအဓိပ္ပာယ်မှာ စစ်မြေပြင် ခံတပ်တံတိုင်းဖြစ်ပြီး ယနေ့ခေတ်တွင် စီးပွားရေးနှင့် နည်းပညာအခက်အခဲကို ညွှန်းသည်။'
+      },
+      {
+        id: 'w4', day: 1, word: '统筹', pinyin: 'tǒngchóu', pos: '动词', register: '公文 / 书面',
+        category: '政策与治理',
+        usage: '从全局出发，统一筹划并协调各方资源、进度与目标。',
+        collocations: ['统筹兼顾', '统筹规划', '统筹推进', '统筹协调'],
+        example_zh: '推进区域一体化必须统筹兼顾经济发展与生态环境保护。',
+        example_my: 'ဒေသတွင်း ပေါင်းစည်းရေးကို ဖော်ဆောင်ရာတွင် စီးပွားရေးဖွံ့ဖြိုးတိုးတက်မှုနှင့် သဘာဝပတ်ဝန်းကျင် ထိန်းသိမ်းရေးတို့ကို ဘက်စုံခြုံငုံ စီမံခန့်ခွဲရမည်။',
+        my_meaning: 'ဘက်စုံခြုံငုံ၍ စီစဉ်ညှိနှိုင်းဆောင်ရွက်သည်',
+        my_note: 'အစိုးရကြေညာချက်များနှင့် မူဝါဒစာတမ်းများတွင် အသုံးများသော ဝေါဟာရဖြစ်သည်။'
+      },
+      {
+        id: 'w5', day: 1, word: '兜底', pinyin: 'dōudǐ', pos: '动词', register: '公文 / 社会',
+        category: '政策与治理',
+        usage: '指由政府或特定机构承担最低限度的保障责任，防止风险失控。',
+        collocations: ['民生兜底', '兜底保障', '财政兜底', '兜底线'],
+        example_zh: '完善社会救助体系，是政府为困难群体提供兜底保障的关键举措。',
+        example_my: 'လူမှုကယ်ဆယ်ရေးစနစ်ကို ပြည့်စုံအောင် ဆောင်ရွက်ခြင်းသည် အခက်အခဲရှိသူများအတွက် အစိုးရက အခြေခံအာမခံချက် ပေးအပ်သည့် အဓိကလုပ်ဆောင်ချက်ဖြစ်သည်။',
+        my_meaning: 'အနိမ့်ဆုံးအဆင့် အာမခံချက်ပေးသည်၊ နောက်ဆုံးတာဝန်ယူသည်',
+        my_note: '“兜” သည် အောက်မှ ခံထားခြင်း ဖြစ်သောကြောင့် မူလအဓိပ္ပာယ်ကို မြင်ယောင်၍ မှတ်နိုင်သည်။'
+      },
+      {
+        id: 'w6', day: 1, word: '迭代', pinyin: 'diédài', pos: '动词 / 名词', register: '科技 / 商业',
+        category: '科技与产业',
+        usage: '指产品、技术或算法在原有基础上不断重复更新、逐步优化的过程。',
+        collocations: ['快速迭代', '技术迭代', '迭代升级', '版本迭代'],
+        example_zh: '人工智能大模型正在以惊人的速度迭代升级，深刻改变着各行各业。',
+        example_my: 'ဉာဏ်ရည်တု မော်ဒယ်ကြီးများသည် အံ့ဩဖွယ်ကောင်းသော အရှိန်ဖြင့် အဆင့်ဆင့် ပြန်လည်မွမ်းမံ အဆင့်မြှင့်တင်နေပြီး လုပ်ငန်းနယ်ပယ်အသီးသီးကို နက်နက်ရှိုင်းရှိုင်း ပြောင်းလဲစေသည်။',
+        my_meaning: 'အဆင့်ဆင့် ပြန်လည်မွမ်းမံ တိုးတက်စေခြင်း (iterate / iteration)',
+        my_note: 'IT နှင့် စီးပွားရေးလုပ်ငန်းများတွင် နေ့စဉ်သုံးနီးပါး ဖြစ်နေသော အဆင့်မြင့်ဝေါဟာရဖြစ်သည်။'
+      },
+      {
+        id: 'w7', day: 1, word: '赋能', pinyin: 'fùnéng', pos: '动词', register: '科技 / 商业',
+        category: '科技与产业',
+        usage: '通过技术、工具或资源赋予个人或组织更强的能力与效率。',
+        collocations: ['数字赋能', '科技赋能', '赋能实体经济', '相互赋能'],
+        example_zh: '工业互联网正持续赋能传统制造业，推动其向智能化方向转型。',
+        example_my: 'စက်မှုအင်တာနက်သည် ရိုးရာ ကုန်ထုတ်လုပ်ငန်းကို စွမ်းဆောင်ရည် မြှင့်တင်ပေးနေပြီး ဉာဏ်ရည်ထက်မြက်သော လမ်းကြောင်းဆီသို့ အသွင်ကူးပြောင်းရန် တွန်းအားပေးနေသည်။',
+        my_meaning: 'စွမ်းအင်/စွမ်းဆောင်ရည် ပေးအပ်သည်၊ လုပ်နိုင်စွမ်းမြှင့်တင်ပေးသည် (empower)',
+        my_note: 'စကားလုံးနောက်တွင် တိုက်ရိုက် 宾语 (赋能 + 行业/企业) ထည့်သုံးသည်။'
+      },
+      {
+        id: 'w8', day: 1, word: '韧性', pinyin: 'rènxìng', pos: '名词', register: '书面 / 社会',
+        category: '社会与文化',
+        usage: '原指材料受外力不易断裂的性质，引申为经济、城市或个人面对危机时的恢复与适应力。',
+        collocations: ['经济韧性', '城市韧性', '心理韧性', '增强韧性'],
+        example_zh: '即便面临多重外部冲击，这个地区的中小企业依然展现出极强的韧性。',
+        example_my: 'ပြင်ပ ရိုက်ခတ်မှုမျိုးစုံနှင့် ရင်ဆိုင်နေရသော်လည်း ဤဒေသရှိ အသေးစားနှင့် အလတ်စား လုပ်ငန်းများသည် အလွန်ခိုင်မာသော ခံနိုင်ရည်နှင့် ပြန်လည်နလန်ထူနိုင်စွမ်းကို ပြသနေသည်။',
+        my_meaning: 'ခံနိုင်ရည်ရှိမှု၊ အခက်အခဲမှ ပြန်လည်နလန်ထူနိုင်စွမ်း (resilience)',
+        my_note: 'လူတစ်ဦးချင်းစီ၏ စိတ်ဓာတ်ခံနိုင်ရည်ကိုလည်း ညွှန်းဆိုနိုင်သည်။'
+      },
+      {
+        id: 'w9', day: 1, word: '毋庸置疑', pinyin: 'wúyōngzhìyí', pos: '成语 / 短语', register: '学术 / 书面',
+        category: '学术与书面语',
+        usage: '表示事实非常明确，完全不需要怀疑。常置于句首或充当谓语。',
+        collocations: ['毋庸置疑的是', '这一点毋庸置疑'],
+        example_zh: '毋庸置疑，高质量的数据标注是决定机器学习效果的关键前提。',
+        example_my: 'သံသယဖြစ်စရာ မလိုသည်မှာ အရည်အသွေးမြင့် ဒေတာအမှတ်အသားပြုလုပ်ခြင်းသည် စက်သင်ယူမှု ရလဒ်ကို ဆုံးဖြတ်ပေးသည့် အဓိက အခြေခံအချက် ဖြစ်သည်။',
+        my_meaning: 'သံသယဖြစ်စရာ လုံးဝမလိုပါ',
+        my_note: '毋庸 = 不用 (မလိုအပ်ပါ)၊ 置疑 = 怀疑 (သံသယဖြစ်သည်)။'
+      },
+      {
+        id: 'w10', day: 1, word: '精简', pinyin: 'jīngjiǎn', pos: '动词 / 形容词', register: '日常 / 办公',
+        category: '日常生活',
+        usage: '指去掉多余或复杂的部分，使机构、流程或行李变得紧凑高效。',
+        collocations: ['精简行装', '精简会议', '精简流程', '人员精简'],
+        example_zh: '长途旅行时尽量精简行装，只带必需的衣物和证件会轻松很多。',
+        example_my: 'ခရီးရှည်သွားသည့်အခါ ဝန်စည်စလယ်ကို တတ်နိုင်သမျှ လျှော့ချပြီး မရှိမဖြစ် အဝတ်အစားနှင့် စာရွက်စာတမ်းများသာ ယူသွားလျှင် ပိုမိုပေါ့ပါးပါလိမ့်မည်။',
+        my_meaning: 'မလိုအပ်သည်များကို လျှော့ချ၍ ကျစ်လျစ်စေသည်',
+        my_note: 'ရုံးလုပ်ငန်းသာမက နေ့စဉ်ခရီးသွားခြင်းနှင့် စားသောက်မှုတွင်လည်း သုံးနိုင်သည်။'
+      },
+
+      // --- Day 2 (10 词) ---
+      {
+        id: 'w11', day: 2, word: '红利', pinyin: 'hónglì', pos: '名词', register: '书面 / 财经',
+        category: '经济与金融',
+        usage: '指企业分给股东的利润，也常引申为某项制度或结构带来的长期收益。',
+        collocations: ['人口红利', '政策红利', '改革红利', '释放红利'],
+        example_zh: '随着数字经济的蓬勃发展，技术红利正在逐步替代传统的人口红利。',
+        example_my: 'ဒစ်ဂျစ်တယ်စီးပွားရေး တိုးတက်လာသည်နှင့်အမျှ နည်းပညာအကျိုးအမြတ်သည် ရိုးရာ လူဦးရေအကျိုးအမြတ်ကို တဖြည်းဖြည်း အစားထိုးလျက်ရှိသည်။',
+        my_meaning: 'အမြတ်ဝေစု၊ မူဝါဒ/ဖွဲ့စည်းပုံမှ ရရှိသော အကျိုးအမြတ် (dividend)',
+        my_note: '人口红利 = demographic dividend။'
+      },
+      {
+        id: 'w12', day: 2, word: '掣肘', pinyin: 'chèzhǒu', pos: '动词 / 名词', register: '书面 / 学术',
+        category: '政策与治理',
+        usage: '原意是拉住别人的胳膊肘，比喻在背后牵制、阻碍别人顺利行事。',
+        collocations: ['相互掣肘', '摆脱掣肘', '体制掣肘'],
+        example_zh: '部门之间权责不清，往往导致各项改革措施在执行时相互掣肘。',
+        example_my: 'ဌာနများအကြား လုပ်ပိုင်ခွင့်နှင့် တာဝန်မရှင်းလင်းပါက ပြုပြင်ပြောင်းလဲရေး လုပ်ငန်းစဉ်များ အကောင်အထည်ဖော်ရာတွင် အချင်းချင်း ဆွဲငင်အဟန့်အတား ဖြစ်တတ်သည်။',
+        my_meaning: 'ဆွဲငင်ထားသည်၊ လုပ်ဆောင်မှုကို အဟန့်အတားဖြစ်စေသည်',
+        my_note: '“相互掣肘” ဟု တွဲဖက်အသုံးပြုလေ့ရှိသည်။'
+      },
+      {
+        id: 'w13', day: 2, word: '冗余', pinyin: 'rǒngyú', pos: '形容词 / 名词', register: '公文 / 科技',
+        category: '政策与治理',
+        usage: '指多余的、重复的机构、人员、信息或备份设计。',
+        collocations: ['冗余机构', '精简冗余', '系统冗余', '信息冗余'],
+        example_zh: '此次机构改革旨在精简冗余流程，全面提升公共服务效率。',
+        example_my: 'ယခုအကြိမ် ဌာနဆိုင်ရာ ပြုပြင်ပြောင်းလဲမှုသည် မလိုအပ်သော လုပ်ငန်းစဉ်များကို လျှော့ချပြီး ပြည်သူ့ဝန်ဆောင်မှု စွမ်းဆောင်ရည်ကို မြှင့်တင်ရန် ရည်ရွယ်သည်။',
+        my_meaning: 'ပိုလျှံနေသော၊ ထပ်တလဲလဲဖြစ်နေသော (redundant)',
+        my_note: 'အင်ဂျင်နီယာပညာတွင် အရန်စနစ် (backup) ကိုလည်း ဆိုလိုနိုင်သည်။'
+      },
+      {
+        id: 'w14', day: 2, word: '算力', pinyin: 'suànlì', pos: '名词', register: '科技 / 书面',
+        category: '科技与产业',
+        usage: '指计算机系统处理数据、执行复杂计算与模型训练的能力。',
+        collocations: ['算力中心', '算力瓶颈', '调度算力', '绿色算力'],
+        example_zh: '随着数据规模呈指数级增长，算力已成为数字经济时代的核心生产力。',
+        example_my: 'ဒေတာပမာဏ အဆမတန် ကြီးထွားလာသည်နှင့်အမျှ ကွန်ပျူတာ တွက်ချက်မှုစွမ်းအားသည် ဒစ်ဂျစ်တယ်စီးပွားရေးခေတ်၏ အဓိက ထုတ်လုပ်မှုအင်အားစု ဖြစ်လာသည်။',
+        my_meaning: 'တွက်ချက်မှု စွမ်းအား (computing power)',
+        my_note: 'AI နှင့် ချစ်ပ်ပြားဆိုင်ရာ သတင်းများတွင် အသုံးများသည်။'
+      },
+      {
+        id: 'w15', day: 2, word: '范式', pinyin: 'fànshì', pos: '名词', register: '学术 / 科技',
+        category: '科技与产业',
+        usage: '指某一学科或领域内普遍接受的思维框架、研究方法或运作模式。',
+        collocations: ['范式转移', '研究范式', '发展范式'],
+        example_zh: '大数据方法的引入，正引发社会科学研究范式的深刻变革。',
+        example_my: 'ဒေတာကြီး (Big Data) နည်းလမ်းများကို မိတ်ဆက်လာခြင်းသည် လူမှုသိပ္ပံ သုတေသန ပုံစံခွက်တွင် နက်နဲသော အပြောင်းအလဲကို ဖြစ်ပေါ်စေနေသည်။',
+        my_meaning: 'စံပြပုံစံခွက်၊ တွေးခေါ်လုပ်ဆောင်မှု မူဘောင် (paradigm)',
+        my_note: '范式转移 = paradigm shift။'
+      },
+      {
+        id: 'w16', day: 2, word: '隔阂', pinyin: 'géhé', pos: '名词', register: '书面 / 社会',
+        category: '社会与文化',
+        usage: '指人与人、群体或文化之间因缺乏沟通与理解而产生的心理距离或障碍。',
+        collocations: ['消除隔阂', '产生隔阂', '文化隔阂', '代际隔阂'],
+        example_zh: '跨文化交流的最大价值，在于用真诚的对话消除彼此之间的偏见与隔阂。',
+        example_my: 'ယဉ်ကျေးမှုဖြတ်ကျော် ဆက်သွယ်ရေး၏ အကြီးမားဆုံး တန်ဖိုးမှာ ရိုးသားသော ဆွေးနွေးမှုများဖြင့် အချင်းချင်းကြားရှိ အစွဲအလမ်းနှင့် စိတ်ပိုင်းဆိုင်ရာ ကွာဟချက်များကို ဖယ်ရှားပေးခြင်း ဖြစ်သည်။',
+        my_meaning: 'စိတ်ပိုင်းဆိုင်ရာ ကွာဟချက်၊ နားလည်မှုလွဲ၍ ဖြစ်ပေါ်သော အတားအဆီး',
+        my_note: '“隔” နှင့် တွဲမှတ်ပါက မှတ်မိလွယ်သည်။'
+      },
+      {
+        id: 'w17', day: 2, word: '淬炼', pinyin: 'cuìliàn', pos: '动词', register: '书面 / 文学',
+        category: '社会与文化',
+        usage: '原指金属烧红后浸入水中以提高硬度，比喻在艰难经历中经受锻炼与考验。',
+        collocations: ['经受淬炼', '时代淬炼', '反复淬炼'],
+        example_zh: '真正的专业能力，往往是在复杂项目的反复淬炼中逐步打磨出来的。',
+        example_my: 'စစ်မှန်သော ပညာရပ်ဆိုင်ရာ စွမ်းရည်သည် ရှုပ်ထွေးသော စီမံကိန်းများတွင် အကြိမ်ကြိမ် စမ်းသပ်မွမ်းမံ ခံရခြင်းမှ တဖြည်းဖြည်း ပေါ်ထွက်လာလေ့ရှိသည်။',
+        my_meaning: 'အခက်အခဲဖြင့် လေ့ကျင့်သန့်စင် မာကျောစေသည်',
+        my_note: 'သတိပြုရန် - “淬炼” သည် မှန်ကန်သော စာလုံးပေါင်းဖြစ်သည်။'
+      },
+      {
+        id: 'w18', day: 2, word: '归根结底', pinyin: 'guīgēnjiédǐ', pos: '成语 / 副词性', register: '书面 / 演讲',
+        category: '学术与书面语',
+        usage: '用于引出最终的结论或最根本的原因，相当于“说到底”。',
+        collocations: ['归根结底在于', '归根结底是'],
+        example_zh: '这场争论归根结底在于双方对“公平”这一概念的界定不同。',
+        example_my: 'ဤငြင်းခုံမှု၏ အရင်းခံအကြောင်းရင်းမှာ နှစ်ဖက်စလုံးက “မျှတမှု” ဟူသော အယူအဆကို အဓိပ္ပာယ်ဖွင့်ဆိုပုံ မတူညီသောကြောင့် ဖြစ်သည်။',
+        my_meaning: 'အနှစ်ချုပ်ပြောရလျှင်၊ အရင်းခံအားဖြင့် ဆိုရလျှင်',
+        my_note: 'စာစီစာကုံး နိဂုံးချုပ်ပိုင်းတွင် အသုံးဝင်သည်။'
+      },
+      {
+        id: 'w19', day: 2, word: '阐释', pinyin: 'chǎnshì', pos: '动词', register: '学术 / 书面',
+        category: '学术与书面语',
+        usage: '系统地说明并深入解释某一理论、文本或现象的内在含义。',
+        collocations: ['深入阐释', '系统阐释', '理论阐释'],
+        example_zh: '论文在第三章结合田野调查数据，对这一社会现象作了深入阐释。',
+        example_my: 'စာတမ်း၏ အခန်း(၃)တွင် ကွင်းဆင်းသုတေသန ဒေတာများနှင့် ပေါင်းစပ်၍ ဤလူမှုရေး ဖြစ်ရပ်ကို နက်နက်ရှိုင်းရှိုင်း ရှင်းလင်းဖွင့်ဆိုထားသည်။',
+        my_meaning: 'စနစ်တကျ နက်နက်ရှိုင်းရှိုင်း ရှင်းလင်းဖွင့်ဆိုသည်',
+        my_note: '解释 ထက် ပို၍ ပညာရပ်ဆန်သည်။'
+      },
+      {
+        id: 'w20', day: 2, word: '作息', pinyin: 'zuòxī', pos: '名词 / 动词', register: '日常 / 生活',
+        category: '日常生活',
+        usage: '指工作和休息的规律与安排。',
+        collocations: ['作息规律', '调整作息', '作息时间'],
+        example_zh: '备考期间保持规律的作息，比熬夜刷题更能维持记忆效率。',
+        example_my: 'စာမေးပွဲဖြေဆိုရန် ပြင်ဆင်နေချိန်တွင် ပုံမှန်အချိန်ဇယားအတိုင်း အလုပ်လုပ်ပြီး အနားယူခြင်းသည် ညဉ့်နက်အောင် ကျက်မှတ်ခြင်းထက် မှတ်ဉာဏ်ကို ပိုမိုထိန်းသိမ်းနိုင်သည်။',
+        my_meaning: 'အလုပ်လုပ်ချိန်နှင့် အနားယူချိန် အစီအစဉ်',
+        my_note: '考前健康管理တွင် အရေးကြီးသော နေ့စဉ်ဝေါဟာရဖြစ်သည်။'
+      }
+    ];
+
+    // 6 个 HSK 7-9 级高级语法点（Day 1: 3条, Day 2: 3条）
+    const GRAMMAR_DATA = [
+      {
+        id: 'g1', day: 1, title: '与其……，毋宁……', structure: '与其 + 选项 A，毋宁 + 选项 B',
+        register: '书面 / 学术 / 政论', category: '学术与书面语',
+        usage: '相当于“与其……不如……”，在两件事中权衡利弊后，明确倾向于后者。语气比“不如”更庄重、书面化。',
+        example_good: '在面对结构性矛盾时，与其被动等待外部环境好转，毋宁主动推进内部改革。',
+        example_bad: '与其今天下雨，毋宁明天晴天。（误：不能用于客观不可控的天气变化，须用于主体的选择或评价）',
+        replace: '可替换为：与其……不如…… / 与其……倒不如……',
+        my_explain: 'A ထက်စာလျှင် B က ပိုကောင်းသည် (ရွေးချယ်မှုနှင့် အကဲဖြတ်မှုပြရာတွင် သုံးသည်)။'
+      },
+      {
+        id: 'g2', day: 1, title: '鉴于……', structure: '鉴于 + 事实/情况/原因，+ 结论/措施',
+        register: '公文 / 书面 / 法律', category: '政策与治理',
+        usage: '引出做出某种决定、采取某项措施或得出判断所依据的客观事实或背景，通常位于句首。',
+        example_good: '鉴于近期市场波动加剧，委员会决定暂缓发布新的融资计划。',
+        example_bad: '我鉴于很累，所以没去开会。（误：多用于正式书面语及客观事态，不用于日常个人随意借口）',
+        replace: '可替换为：考虑到…… / 基于……',
+        my_explain: '……ကို ထောက်ရှု၍ / ……အခြေအနေအရ။ တရားဝင်ကြေညာချက်များတွင် အသုံးများသည်။'
+      },
+      {
+        id: 'g3', day: 1, title: '固然……，但/然而……', structure: 'A 固然 + 承认的事实，但/然而 + B（转折重点）',
+        register: '书面 / 议论', category: '学术与书面语',
+        usage: '先退一步承认某个事实或观点有其合理性，再转折引出更核心、更有分量的看法。',
+        example_good: '短期刺激政策固然能够提振消费信心，然而若缺乏产业升级支撑，效果难以持久。',
+        example_bad: '今天天气固然好，我很开心。（误：后半句缺少转折关系）',
+        replace: '可替换为：虽然……但是……',
+        my_explain: '……မှာ မှန်သော်လည်း / ……ဟု ဆိုရမည်ဖြစ်သော်လည်း။'
+      },
+      {
+        id: 'g4', day: 2, title: '以……为……（抓手/契机/前提）', structure: '以 + 名词性成分 A + 为 + 名词 B',
+        register: '公文 / 财经 / 书面', category: '经济与金融',
+        usage: '高频书面框架，表示把 A 当作 B（如工具、契机、基础或标准），简洁紧凑。',
+        example_good: '该企业以数字化转型为契机，成功开拓了东南亚线上市场。',
+        example_bad: '我们以努力学习为。（误：“为”后面必须接明确的名词性宾语 B）',
+        replace: '可替换为：把……当作…… / 拿……作为……',
+        my_explain: 'A ကို B အဖြစ် သတ်မှတ်၍ / အသုံးပြု၍။'
+      },
+      {
+        id: 'g5', day: 2, title: '……之余，……', structure: '动词/名词（活动/状态）+ 之余，+ 另一行为/感受',
+        register: '书面 / 新闻 / 散文', category: '社会与文化',
+        usage: '表示在从事某种主要活动、或处于某种情绪/事件之余（之后或间隙），还顺便做了另一件事或产生了某种感悟。',
+        example_good: '在肯定项目取得阶段性成果之余，我们也要清醒地认识到存在的不足。',
+        example_bad: '我吃饭之余睡觉。（误：多用于较正式或持续的活动/情绪，不用于过于琐碎的日常连续动作）',
+        replace: '可替换为：在……的同时 / 在……之后',
+        my_explain: '……လုပ်နေစဉ်အတွင်း/……ပြီးနောက် အားလပ်ချိန်တွင်။'
+      },
+      {
+        id: 'g6', day: 2, title: '无非（是）……', structure: '主语 + 无非（是）+ 概括性内容',
+        register: '书面 / 评论 / 口语均见', category: '科技与产业',
+        usage: '用于把复杂问题归结为少数几个简单实质，带有“只不过如此、不外乎这些”的客观归纳。',
+        example_good: '技术演进的方向无非是两条：一是降低成本，二是提升用户体验。',
+        example_bad: '无非你去不去，我都去。（误：不能替代“无论”）',
+        replace: '可替换为：只不过（是）…… / 不外乎……',
+        my_explain: 'အဓိကအားဖြင့် ……သာ ဖြစ်သည် / တခြားမဟုတ်ဘဲ ……မျှသာ ဖြစ်သည်။'
+      }
+    ];
+
+    // =========================================================================
+    // 2. 状态管理、按日期自动轮换与 localStorage 持久化
+    // =========================================================================
+    const STORAGE_KEY = 'hsk79_my_study_progress_v2';
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getMaxDay() {
+      const wordDays = WORDS_DATA.map(w => w.day || 1);
+      const grammarDays = GRAMMAR_DATA.map(g => g.day || 1);
+      return Math.max(1, ...wordDays, ...grammarDays);
+    }
+
+    function computeAutoDay(startDateStr) {
+      const todayParts = getTodayStr().split('-').map(Number);
+      const startParts = (startDateStr || getTodayStr()).split('-').map(Number);
+      const todayUtc = Date.UTC(todayParts[0], todayParts[1] - 1, todayParts[2]);
+      const startUtc = Date.UTC(startParts[0], startParts[1] - 1, startParts[2]);
+      const diffDays = Math.floor((todayUtc - startUtc) / (1000 * 60 * 60 * 24));
+      const maxDay = getMaxDay();
+      // 超过已录入天数时循环回 Day 1，保证永不空白
+      const dayNum = ((diffDays % maxDay) + maxDay) % maxDay + 1;
+      return dayNum;
+    }
+
+    let state = {
+      view: 'today',
+      category: '全部',
+      status: 'all',
+      search: '',
+      revealAll: false,
+      revealedIds: new Set(),
+      settings: {
+        autoDay: true,
+        startDate: getTodayStr(),
+        manualDay: 1 // 数字表示 Day N，'all' 表示全部词库
+      },
+      progress: { words: {}, grammar: {} }
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.progress = {
+            words: parsed.words || {},
+            grammar: parsed.grammar || {}
+          };
+          if (parsed.settings) {
+            state.settings = {
+              autoDay: parsed.settings.autoDay !== undefined ? parsed.settings.autoDay : true,
+              startDate: parsed.settings.startDate || getTodayStr(),
+              manualDay: parsed.settings.manualDay || 1
+            };
+          }
+        }
+      } catch (e) {
+        console.warn('读取本地进度失败', e);
+      }
+    }
+
+    function saveProgress() {
+      try {
+        const payload = {
+          settings: state.settings,
+          progress: state.progress
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        console.warn('保存本地进度失败', e);
+      }
+    }
+
+    function getActiveDayMode() {
+      if (!state.settings.autoDay) {
+        return state.settings.manualDay;
+      }
+      return computeAutoDay(state.settings.startDate);
+    }
+
+    function getItemStatus(type, id) {
+      return state.progress[type]?.[id]?.status || 'new';
+    }
+
+    function setItemStatus(type, id, status) {
+      if (status === 'new') {
+        delete state.progress[type][id];
+      } else {
+        state.progress[type][id] = {
+          status,
+          updatedAt: Date.now(),
+          date: getTodayStr()
+        };
+      }
+      saveProgress();
+      updateStats();
+      render();
+      showToast(status === 'new' ? '已重置为未学' : status === 'fuzzy' ? '已标记为模糊，并加入复习队列' : '已标记为掌握');
+    }
+
+    function needsReview(type, id) {
+      const rec = state.progress[type]?.[id];
+      if (!rec) return false;
+      if (rec.status === 'fuzzy') return true;
+      if (rec.status === 'mastered') {
+        const oneDayMs = 24 * 60 * 60 * 1000;
+        return Date.now() - (rec.updatedAt || 0) > oneDayMs;
+      }
+      return false;
+    }
+
+    // =========================================================================
+    // 3. 中文朗读 (Web Speech API)
+    // =========================================================================
+    function speakZh(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('当前浏览器不支持语音朗读');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-CN';
+        utter.rate = 0.92;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showToast('朗读启动失败，请重试');
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'pointer-events-none');
+      }, 1900);
+    }
+
+    // =========================================================================
+    // 4. 过滤与统计
+    // =========================================================================
+    function matchFilter(item, type, dayMode = 'all') {
+      const dayOk = dayMode === 'all' || (item.day || 1) === Number(dayMode);
+      const catOk = state.category === '全部' || item.category === state.category;
+      const st = getItemStatus(type, item.id);
+      const statusOk = state.status === 'all' || st === state.status;
+      const q = state.search.trim().toLowerCase();
+      let searchOk = true;
+      if (q) {
+        const hay = [
+          item.word || item.title,
+          item.pinyin || '',
+          item.category,
+          item.my_meaning || item.my_explain || '',
+          item.example_zh || item.example_good || '',
+          item.usage || ''
+        ].join(' ').toLowerCase();
+        searchOk = hay.includes(q);
+      }
+      return dayOk && catOk && statusOk && searchOk;
+    }
+
+    function updateStats() {
+      const today = getTodayStr();
+      const wordsDone = WORDS_DATA.filter(w => {
+        const r = state.progress.words[w.id];
+        return r && r.date === today && (r.status === 'mastered' || r.status === 'fuzzy');
+      }).length;
+      const grammarDone = GRAMMAR_DATA.filter(g => {
+        const r = state.progress.grammar[g.id];
+        return r && r.date === today && (r.status === 'mastered' || r.status === 'fuzzy');
+      }).length;
+
+      document.getElementById('stat-words').textContent = wordsDone;
+      document.getElementById('stat-grammar').textContent = grammarDone;
+      document.getElementById('stat-words-mobile').textContent = `词 ${wordsDone}/10`;
+      document.getElementById('stat-grammar-mobile').textContent = `法 ${grammarDone}/3`;
+
+      const reviewCount =
+        WORDS_DATA.filter(w => needsReview('words', w.id)).length +
+        GRAMMAR_DATA.filter(g => needsReview('grammar', g.id)).length;
+      const badge = document.getElementById('review-badge');
+      if (reviewCount > 0) {
+        badge.textContent = reviewCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 5. 渲染组件（严格使用 #122B3F / #9DB2D8 / #FFFFFF 三色体系）
+    // =========================================================================
+    function renderDayControls() {
+      const maxDay = getMaxDay();
+      const activeDay = getActiveDayMode();
+
+      document.getElementById('auto-day-toggle').checked = state.settings.autoDay;
+      document.getElementById('start-date-input').value = state.settings.startDate;
+
+      const selectEl = document.getElementById('day-select');
+      const options = [];
+      for (let d = 1; d <= maxDay; d++) {
+        options.push(`<option value="${d}" ${String(activeDay) === String(d) ? 'selected' : ''}>第 ${d} 天</option>`);
+      }
+      options.push(`<option value="all" ${activeDay === 'all' ? 'selected' : ''}>全部词库</option>`);
+      selectEl.innerHTML = options.join('');
+      selectEl.disabled = state.settings.autoDay;
+
+      const badge = document.getElementById('active-day-badge');
+      if (activeDay === 'all') {
+        badge.textContent = '全部词库';
+      } else {
+        badge.textContent = state.settings.autoDay ? `自动 · 第 ${activeDay} 天` : `手动 · 第 ${activeDay} 天`;
+      }
+    }
+
+    function renderFilters() {
+      const catEl = document.getElementById('category-filters');
+      catEl.innerHTML = CATEGORIES.map(cat => {
+        const active = state.category === cat;
+        return `<button onclick="setCategory('${cat}')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition border ${
+          active
+            ? 'bg-navy text-surface border-navy'
+            : 'bg-canvas text-navy/80 border-navy/15 hover:bg-periwinkle/25 hover:text-navy'
+        }">${cat}</button>`;
+      }).join('');
+
+      const statusEl = document.getElementById('status-filters');
+      statusEl.innerHTML = Object.entries(STATUS_LABELS).map(([key, label]) => {
+        const active = state.status === key;
+        return `<button onclick="setStatusFilter('${key}')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition border ${
+          active
+            ? 'bg-navy text-surface border-navy'
+            : 'bg-canvas text-navy/80 border-navy/15 hover:bg-periwinkle/25 hover:text-navy'
+        }">${label}</button>`;
+      }).join('');
+    }
+
+    // 掌握状态徽章：仅用 #122B3F / #9DB2D8 / #FFFFFF 透明度与边框区分
+    function statusBadgeHtml(st) {
+      if (st === 'mastered') {
+        return `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-navy text-surface">已掌握</span>`;
+      }
+      if (st === 'fuzzy') {
+        return `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-periwinkle/35 text-navy border border-navy/25">模糊</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-canvas text-navy/70 border border-navy/15">未学</span>`;
+    }
+
+    function renderWordCard(item) {
+      const st = getItemStatus('words', item.id);
+      const isRevealed = state.revealAll || state.revealedIds.has(item.id);
+      const safeWord = item.word.replace(/'/g, "\\'");
+      const safeEx = item.example_zh.replace(/'/g, "\\'");
+
+      return `
+        <article class="bg-surface border border-navy/15 rounded-2xl p-5 flex flex-col justify-between hover:border-navy/40 transition">
+          <div>
+            <!-- 头部标签 -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-navy/10 text-navy">Day ${item.day || 1}</span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-periwinkle/25 text-navy">${item.category}</span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-canvas text-navy/70 border border-navy/15">${item.pos}</span>
+              </div>
+              ${statusBadgeHtml(st)}
+            </div>
+
+            <!-- 汉字、拼音与朗读 -->
+            <div class="mt-3 flex items-center justify-between gap-3">
+              <div>
+                <h3 class="text-2xl sm:text-3xl font-bold text-navy tracking-wide">${item.word}</h3>
+                <p class="text-sm font-medium text-navy/75 mt-0.5">${item.pinyin} <span class="text-xs text-navy/55 ml-1">· ${item.register}</span></p>
+              </div>
+              <button
+                onclick="speakZh('${safeWord}')"
+                title="朗读词条"
+                class="w-10 h-10 shrink-0 rounded-xl border border-navy/20 bg-canvas hover:bg-periwinkle/30 text-navy flex items-center justify-center transition"
+              >
+                <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+              </button>
+            </div>
+
+            <!-- 用法说明 -->
+            <p class="mt-3 text-sm text-navy/90 leading-relaxed">
+              <span class="font-semibold text-navy/60 text-xs mr-1">用法</span>${item.usage}
+            </p>
+
+            <!-- 常见搭配（折叠区） -->
+            <details class="mt-3 rounded-xl bg-canvas border border-navy/15 px-3.5 py-2">
+              <summary class="text-xs font-semibold text-navy/80 cursor-pointer flex items-center justify-between select-none">
+                <span>常见搭配（${item.collocations.length}）</span>
+                <span class="text-[11px] text-navy/60">展开/收起</span>
+              </summary>
+              <div class="mt-2 flex flex-wrap gap-1.5">
+                ${item.collocations.map(c => `<span class="px-2.5 py-1 rounded-lg bg-surface border border-navy/15 text-xs font-medium text-navy">${c}</span>`).join('')}
+              </div>
+            </details>
+
+            <!-- 自测区：缅甸语释义 + 例句 -->
+            <div class="mt-3.5 pt-3 border-t border-navy/10">
+              <button
+                onclick="toggleReveal('${item.id}')"
+                class="text-xs font-semibold px-3 py-1.5 rounded-lg transition ${
+                  isRevealed
+                    ? 'bg-canvas text-navy/80 hover:text-navy border border-navy/20'
+                    : 'bg-periwinkle/30 text-navy hover:bg-navy hover:text-surface'
+                }"
+              >
+                ${isRevealed ? '隐藏释义 / 例句' : '显示释义 / 例句（自测核对）'}
+              </button>
+
+              ${isRevealed ? `
+                <div class="mt-3 space-y-2.5">
+                  <div class="rounded-xl bg-periwinkle/20 border border-navy/15 px-3.5 py-2.5">
+                    <div class="text-[11px] font-semibold text-navy mb-0.5">缅甸语释义</div>
+                    <p class="my-text text-sm text-navy font-medium">${item.my_meaning}</p>
+                    ${item.my_note ? `<p class="my-text text-xs text-navy/75 mt-1.5 border-t border-navy/10 pt-1.5">备注：${item.my_note}</p>` : ''}
+                  </div>
+
+                  <div class="rounded-xl bg-canvas border border-navy/15 px-3.5 py-2.5">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-[11px] font-semibold text-navy/70">例句</span>
+                      <button onclick="speakZh('${safeEx}')" class="text-[11px] font-medium text-navy hover:underline">
+                        朗读例句
+                      </button>
+                    </div>
+                    <p class="text-sm text-navy leading-relaxed">${item.example_zh}</p>
+                    <p class="my-text text-xs text-navy/75 mt-1.5">${item.example_my}</p>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- 底部掌握状态按钮（严格三色变体） -->
+          <div class="mt-4 pt-3 border-t border-navy/10 grid grid-cols-3 gap-2">
+            <button onclick="setItemStatus('words', '${item.id}', 'new')" class="py-1.5 rounded-lg text-xs font-medium border transition ${
+              st === 'new' ? 'bg-navy text-surface border-navy' : 'bg-canvas text-navy/75 border-navy/15 hover:text-navy'
+            }">未学</button>
+            <button onclick="setItemStatus('words', '${item.id}', 'fuzzy')" class="py-1.5 rounded-lg text-xs font-medium border transition ${
+              st === 'fuzzy' ? 'bg-periwinkle text-navy font-semibold border-navy/40' : 'bg-periwinkle/20 text-navy border-navy/15 hover:bg-periwinkle/40'
+            }">模糊</button>
+            <button onclick="setItemStatus('words', '${item.id}', 'mastered')" class="py-1.5 rounded-lg text-xs font-medium border transition ${
+              st === 'mastered' ? 'bg-navy text-surface border-navy' : 'bg-surface text-navy border-navy/30 hover:bg-navy hover:text-surface'
+            }">已掌握</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderGrammarCard(g) {
+      const st = getItemStatus('grammar', g.id);
+      const safeGood = g.example_good.replace(/'/g, "\\'");
+
+      return `
+        <article class="bg-surface border border-navy/15 rounded-2xl p-5 hover:border-navy/40 transition">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5 mb-2">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-navy/10 text-navy">Day ${g.day || 1}</span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-periwinkle/25 text-navy">${g.category}</span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-canvas text-navy/70 border border-navy/15">${g.register}</span>
+                ${statusBadgeHtml(st)}
+              </div>
+              <h3 class="text-xl font-bold text-navy">${g.title}</h3>
+              <p class="text-xs font-mono text-navy bg-periwinkle/20 inline-block px-2.5 py-1 rounded-lg mt-2 border border-navy/15">
+                ${g.structure}
+              </p>
+            </div>
+            <!-- 状态切换 -->
+            <div class="flex items-center gap-1.5 shrink-0 mt-2 sm:mt-0">
+              <button onclick="setItemStatus('grammar', '${g.id}', 'new')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
+                st === 'new' ? 'bg-navy text-surface border-navy' : 'bg-canvas text-navy/75 border-navy/15 hover:text-navy'
+              }">未学</button>
+              <button onclick="setItemStatus('grammar', '${g.id}', 'fuzzy')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
+                st === 'fuzzy' ? 'bg-periwinkle text-navy font-semibold border-navy/40' : 'bg-periwinkle/20 text-navy border-navy/15 hover:bg-periwinkle/40'
+              }">模糊</button>
+              <button onclick="setItemStatus('grammar', '${g.id}', 'mastered')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
+                st === 'mastered' ? 'bg-navy text-surface border-navy' : 'bg-surface text-navy border-navy/30 hover:bg-navy hover:text-surface'
+              }">已掌握</button>
+            </div>
+          </div>
+
+          <p class="mt-3 text-sm text-navy/90 leading-relaxed">${g.usage}</p>
+
+          <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="rounded-xl bg-periwinkle/20 border border-navy/15 p-3.5">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-semibold text-navy">正例</span>
+                <button onclick="speakZh('${safeGood}')" class="text-[11px] font-medium text-navy hover:underline">朗读</button>
+              </div>
+              <p class="text-sm text-navy leading-relaxed">${g.example_good}</p>
+            </div>
+            <div class="rounded-xl bg-canvas border border-navy/25 p-3.5">
+              <div class="text-xs font-semibold text-navy/75 mb-1">常见偏误对比（勿用）</div>
+              <p class="text-sm text-navy/85 leading-relaxed">${g.example_bad}</p>
+            </div>
+          </div>
+
+          <div class="mt-3 rounded-xl bg-canvas border border-navy/15 px-3.5 py-2.5 space-y-1.5">
+            <p class="text-xs text-navy/75"><span class="font-semibold text-navy">可替换表达：</span>${g.replace}</p>
+            <p class="my-text text-sm text-navy pt-1 border-t border-navy/10">
+              <span class="font-sans text-xs font-semibold text-navy/75 mr-1">缅甸语简释：</span>${g.my_explain}
+            </p>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderTodayView() {
+      const dayMode = getActiveDayMode();
+      const filteredWords = WORDS_DATA.filter(w => matchFilter(w, 'words', dayMode));
+      const todayWords = dayMode === 'all' ? filteredWords : filteredWords.slice(0, 10);
+
+      const wordsGrid = document.getElementById('words-grid');
+      document.getElementById('today-words-count').textContent = `当前显示 ${todayWords.length} 个词`;
+      wordsGrid.innerHTML = todayWords.length
+        ? todayWords.map(renderWordCard).join('')
+        : `<div class="col-span-full text-center py-10 bg-surface rounded-2xl border border-navy/15 text-navy/70 text-sm">没有匹配当前日期或筛选条件的生词。</div>`;
+
+      const filteredGrammar = GRAMMAR_DATA.filter(g => matchFilter(g, 'grammar', dayMode));
+      const todayGrammar = dayMode === 'all' ? filteredGrammar : filteredGrammar.slice(0, 3);
+
+      const grammarList = document.getElementById('grammar-list');
+      document.getElementById('today-grammar-count').textContent = `当前显示 ${todayGrammar.length} 个语法点`;
+      grammarList.innerHTML = todayGrammar.length
+        ? todayGrammar.map(renderGrammarCard).join('')
+        : `<div class="text-center py-10 bg-surface rounded-2xl border border-navy/15 text-navy/70 text-sm">没有匹配当前日期或筛选条件的语法点。</div>`;
+    }
+
+    function renderLibraryView() {
+      document.getElementById('lib-total-words').textContent = WORDS_DATA.length;
+      document.getElementById('lib-total-grammar').textContent = GRAMMAR_DATA.length;
+
+      const container = document.getElementById('library-words-container');
+      const catsToShow = state.category === '全部' ? CATEGORIES.slice(1) : [state.category];
+
+      const sectionsHtml = catsToShow.map(cat => {
+        const items = WORDS_DATA.filter(w => w.category === cat && matchFilter(w, 'words', 'all'));
+        if (!items.length) return '';
+        return `
+          <div class="p-4 sm:p-5">
+            <h3 class="text-sm font-bold text-navy mb-3 flex items-center justify-between">
+              <span>${cat}</span>
+              <span class="text-xs font-medium text-navy/65">${items.length} 词</span>
+            </h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="text-xs text-navy/65 border-b border-navy/15">
+                  <tr>
+                    <th class="py-2 pr-3 font-semibold">天数</th>
+                    <th class="py-2 px-3 font-semibold">词语 / 拼音</th>
+                    <th class="py-2 px-3 font-semibold">词性 / 语体</th>
+                    <th class="py-2 px-3 font-semibold">缅甸语释义</th>
+                    <th class="py-2 px-3 font-semibold">状态</th>
+                    <th class="py-2 pl-3 font-semibold text-right">操作</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-navy/10">
+                  ${items.map(w => {
+                    const st = getItemStatus('words', w.id);
+                    return `
+                      <tr class="hover:bg-canvas transition">
+                        <td class="py-2.5 pr-3 text-xs font-semibold text-navy/70 whitespace-nowrap">Day ${w.day || 1}</td>
+                        <td class="py-2.5 px-3 whitespace-nowrap">
+                          <div class="font-bold text-navy">${w.word}</div>
+                          <div class="text-xs text-navy/70">${w.pinyin}</div>
+                        </td>
+                        <td class="py-2.5 px-3 text-xs text-navy/70 whitespace-nowrap">${w.pos} · ${w.register}</td>
+                        <td class="py-2.5 px-3 my-text text-xs text-navy max-w-md">${w.my_meaning}</td>
+                        <td class="py-2.5 px-3 whitespace-nowrap">${statusBadgeHtml(st)}</td>
+                        <td class="py-2.5 pl-3 text-right whitespace-nowrap">
+                          <button onclick="speakZh('${w.word.replace(/'/g, "\\'")}')" class="text-xs text-navy hover:underline mr-2">朗读</button>
+                          <button onclick="setItemStatus('words', '${w.id}', '${st === 'mastered' ? 'fuzzy' : 'mastered'}')" class="text-xs text-navy/70 hover:text-navy">
+                            ${st === 'mastered' ? '标为模糊' : '标为掌握'}
+                          </button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = sectionsHtml || `<div class="p-8 text-center text-sm text-navy/70">没有匹配的词条。</div>`;
+
+      const gBody = document.getElementById('library-grammar-tbody');
+      const gItems = GRAMMAR_DATA.filter(g => matchFilter(g, 'grammar', 'all'));
+      gBody.innerHTML = gItems.map(g => `
+        <tr class="hover:bg-canvas transition">
+          <td class="py-3 px-4 text-xs font-semibold text-navy/70 whitespace-nowrap">Day ${g.day || 1}</td>
+          <td class="py-3 px-4 font-bold text-navy whitespace-nowrap">${g.title}</td>
+          <td class="py-3 px-4 text-xs text-navy/70 whitespace-nowrap">${g.category} · ${g.register}</td>
+          <td class="py-3 px-4 text-xs font-mono text-navy">${g.structure}</td>
+          <td class="py-3 px-4 my-text text-xs text-navy max-w-md">${g.my_explain}</td>
+          <td class="py-3 px-4 whitespace-nowrap">${statusBadgeHtml(getItemStatus('grammar', g.id))}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderReviewView() {
+      const rWords = WORDS_DATA.filter(w => needsReview('words', w.id));
+      const rGrammar = GRAMMAR_DATA.filter(g => needsReview('grammar', g.id));
+      const total = rWords.length + rGrammar.length;
+
+      document.getElementById('review-summary').textContent = `待复习 ${rWords.length} 词 · ${rGrammar.length} 语法`;
+
+      const empty = document.getElementById('review-empty');
+      const wWrap = document.getElementById('review-words-wrap');
+      const gWrap = document.getElementById('review-grammar-wrap');
+
+      if (total === 0) {
+        empty.classList.remove('hidden');
+        wWrap.classList.add('hidden');
+        gWrap.classList.add('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      if (rWords.length) {
+        wWrap.classList.remove('hidden');
+        document.getElementById('review-words-grid').innerHTML = rWords.map(renderWordCard).join('');
+      } else {
+        wWrap.classList.add('hidden');
+      }
+
+      if (rGrammar.length) {
+        gWrap.classList.remove('hidden');
+        document.getElementById('review-grammar-list').innerHTML = rGrammar.map(renderGrammarCard).join('');
+      } else {
+        gWrap.classList.add('hidden');
+      }
+    }
+
+    function render() {
+      renderDayControls();
+      renderFilters();
+      document.getElementById('view-today').classList.toggle('hidden', state.view !== 'today');
+      document.getElementById('view-library').classList.toggle('hidden', state.view !== 'library');
+      document.getElementById('view-review').classList.toggle('hidden', state.view !== 'review');
+
+      document.querySelectorAll('.view-tab').forEach(btn => {
+        const active = btn.dataset.view === state.view;
+        btn.className = `view-tab flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all relative ${
+          active ? 'bg-navy text-surface' : 'text-navy/70 hover:text-navy'
+        }`;
+      });
+
+      if (state.view === 'today') renderTodayView();
+      if (state.view === 'library') renderLibraryView();
+      if (state.view === 'review') renderReviewView();
+    }
+
+    // 全局交互函数
+    window.setCategory = function (cat) {
+      state.category = cat;
+      render();
+    };
+    window.setStatusFilter = function (st) {
+      state.status = st;
+      render();
+    };
+    window.toggleReveal = function (id) {
+      if (state.revealAll) {
+        state.revealAll = false;
+        WORDS_DATA.forEach(w => state.revealedIds.add(w.id));
+        state.revealedIds.delete(id);
+        updateRevealAllBtn();
+      } else if (state.revealedIds.has(id)) {
+        state.revealedIds.delete(id);
+      } else {
+        state.revealedIds.add(id);
+      }
+      render();
+    };
+    window.setItemStatus = setItemStatus;
+    window.speakZh = speakZh;
+
+    function updateRevealAllBtn() {
+      const btn = document.getElementById('btn-toggle-all-meaning');
+      btn.textContent = state.revealAll ? '全部隐藏释义/例句' : '全部显示释义/例句';
+    }
+
+    // =========================================================================
+    // 6. 事件绑定与初始化
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      const now = new Date();
+      document.getElementById('current-date').textContent =
+        `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 · 目标：2027 HSK 7–9`;
+
+      loadProgress();
+      updateStats();
+      render();
+
+      // 自动切换开关
+      document.getElementById('auto-day-toggle').addEventListener('change', (e) => {
+        state.settings.autoDay = e.target.checked;
+        saveProgress();
+        render();
+        showToast(state.settings.autoDay ? '已开启按今日自动切换' : '已切换为手动选天');
+      });
+
+      // 手动选天
+      document.getElementById('day-select').addEventListener('change', (e) => {
+        state.settings.manualDay = e.target.value === 'all' ? 'all' : Number(e.target.value);
+        saveProgress();
+        render();
+      });
+
+      // 起始日期变更
+      document.getElementById('start-date-input').addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        state.settings.startDate = e.target.value;
+        saveProgress();
+        render();
+        showToast('已更新起始日期');
+      });
+
+      // 设为今天
+      document.getElementById('btn-set-today-start').addEventListener('click', () => {
+        state.settings.startDate = getTodayStr();
+        saveProgress();
+        render();
+        showToast('起始日期已设为今天');
+      });
+
+      // 视图切换
+      document.querySelectorAll('.view-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.view = btn.dataset.view;
+          render();
+        });
+      });
+
+      // 搜索框
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        render();
+      });
+
+      // 全部显示/隐藏释义
+      document.getElementById('btn-toggle-all-meaning').addEventListener('click', () => {
+        state.revealAll = !state.revealAll;
+        if (!state.revealAll) state.revealedIds.clear();
+        updateRevealAllBtn();
+        render();
+      });
+
+      // 导出 JSON（含进度与天数设置）
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const exportObj = {
+          exportedAt: new Date().toISOString(),
+          target: 'HSK 7-9 (2027)',
+          settings: state.settings,
+          progress: state.progress
+        };
+        const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `hsk79-progress-${getTodayStr()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('已导出 JSON 文件');
+      });
+
+      // 导入 JSON
+      const importInput = document.getElementById('import-json-input');
+      document.getElementById('btn-import-json').addEventListener('click', () => {
+        importInput.click();
+      });
+      importInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            if (parsed.progress) {
+              state.progress = {
+                words: parsed.progress.words || {},
+                grammar: parsed.progress.grammar || {}
+              };
+            }
+            if (parsed.settings) {
+              state.settings = {
+                autoDay: parsed.settings.autoDay !== undefined ? parsed.settings.autoDay : state.settings.autoDay,
+                startDate: parsed.settings.startDate || state.settings.startDate,
+                manualDay: parsed.settings.manualDay || state.settings.manualDay
+              };
+            }
+            saveProgress();
+            updateStats();
+            render();
+            showToast('已导入 JSON 进度与设置');
+          } catch (err) {
+            showToast('JSON 格式无效，导入失败');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // 重置进度弹窗
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('btn-reset-progress').addEventListener('click', () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+      document.getElementById('modal-cancel').addEventListener('click', () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+      document.getElementById('modal-reset-today').addEventListener('click', () => {
+        const today = getTodayStr();
+        ['words', 'grammar'].forEach(t => {
+          Object.keys(state.progress[t]).forEach(id => {
+            if (state.progress[t][id].date === today) {
+              delete state.progress[t][id];
+            }
+          });
+        });
+        saveProgress();
+        updateStats();
+        render();
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        showToast('已重置今日进度');
+      });
+      document.getElementById('modal-reset-all').addEventListener('click', () => {
+        state.progress = { words: {}, grammar: {} };
+        saveProgress();
+        updateStats();
+        render();
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        showToast('已清空全部进度');
+      });
+    });
+  </script>
+</body>
+</html>
